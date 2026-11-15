@@ -126,6 +126,13 @@ func main() {
 		CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256},
 	}
 
+	http2Config := &http.HTTP2Config{
+		MaxConcurrentStreams: 250,
+		MaxReadFrameSize:     64 * 1024,
+		SendPingTimeout:      30,
+		PingTimeout:          15,
+		WriteByteTimeout:     30,
+	}
 	// Initialize the new http.Server struct. We set the Addr and Handler fields so
 	// that the server uses the same network address and routes as before
 	srv := &http.Server{
@@ -136,6 +143,7 @@ func main() {
 		IdleTimeout:  time.Minute,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
+		HTTP2:        http2Config,
 	}
 
 	// Use the http.ListenAndServe() function starts a new web server.
