@@ -22,14 +22,14 @@ func CommonHeaders(next http.Handler) http.Handler {
 	})
 }
 
-//func StaticCache(next http.Handler) http.Handler {
-//	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-// Static files will update, but not very often, so we will keep them in cache for
-// shorter duration, and as a fallback allow to serve the old version of file
-// while quietly trying to fetch an updated version
-//		w.Header().Set("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400")
-//	})
-//}
+func StaticCache(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Static files will update, but not very often, so we will keep them in cache for
+		// shorter duration, and as a fallback allow to serve the old version of file
+		// while quietly trying to fetch an updated version
+		w.Header().Set("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400")
+	})
+}
 
 func (app *application) ConnectionLogger(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
