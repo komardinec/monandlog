@@ -11,7 +11,7 @@ import (
 func CommonHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' fonts.googleapis.com; font-src fonts.gstatic.com")
-		w.Header().Set("Cache-Control", "public, max-age=31536000")
+		w.Header().Set("Cache-Control", "private, no-cache")
 		w.Header().Set("Referrer-Policy", "origin-when-cross-origin")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "deny")
@@ -21,6 +21,15 @@ func CommonHeaders(next http.Handler) http.Handler {
 		next.ServeHTTP(w, r)
 	})
 }
+
+//func StaticCache(next http.Handler) http.Handler {
+//	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+// Static files will update, but not very often, so we will keep them in cache for
+// shorter duration, and as a fallback allow to serve the old version of file
+// while quietly trying to fetch an updated version
+//		w.Header().Set("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400")
+//	})
+//}
 
 func (app *application) ConnectionLogger(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -70,7 +79,7 @@ func (app *application) RequireAuthentication(next http.Handler) http.Handler {
 		// Otherwise set the "Cache-Control: no store" header so that pages
 		// require authentication are not stored in the users browser cache
 		// (or other intermediary cache).
-		w.Header().Add("Cache-Control", "no-store")
+		w.Header().Set("Cache-Control", "no-store")
 
 		// And call the next handler in the chain
 		next.ServeHTTP(w, r)
