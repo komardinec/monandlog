@@ -22,7 +22,7 @@ func (app *application) Route() http.Handler {
 	// prefix from the request URL - any request that start with /static/ can
 	// just be passed directly to the file server and the corresponding static
 	// file will be served (so long as it exists).
-	mux.Handle("GET /static/", http.FileServerFS(ui.Files))
+	mux.Handle("GET /static/", StaticCache(http.FileServerFS(ui.Files), buildVersion))
 
 	// Register test handlers for server
 	mux.HandleFunc("GET /ping", Ping)

@@ -21,6 +21,10 @@ import (
 	// from mysql, except init() function of the driver. This is standard practice for most GO's SQL drivers.
 )
 
+// Set the current version by C linker build flags:
+// go build -ldflags="-X main.buildVersion=v1.0.1"
+var buildVersion = "dev"
+
 // Application dependencies struct to hold the application-wide dependencies
 type application struct {
 	logger         *slog.Logger

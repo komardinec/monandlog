@@ -11,7 +11,7 @@ import (
 func CommonHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' fonts.googleapis.com; font-src fonts.gstatic.com")
-		w.Header().Set("Cache-Control", "private, no-cache")
+		w.Header().Set("Cache-Control", "public, no-cache")
 		w.Header().Set("Referrer-Policy", "origin-when-cross-origin")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "deny")
@@ -22,12 +22,18 @@ func CommonHeaders(next http.Handler) http.Handler {
 	})
 }
 
-func StaticCache(next http.Handler) http.Handler {
+func StaticCache(next http.Handler, etag string) http.Handler {
+	quotedETag := fmt.Sprintf(`"%s"`, etag)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Static files will update, but not very often, so we will keep them in cache for
-		// shorter duration, and as a fallback allow to serve the old version of file
-		// while quietly trying to fetch an updated version
-		w.Header().Set("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400")
+		w.Header().Set("Cache-Control", "public, max-age=31536000")
+		w.Header().Set("ETag", quotedETag)
+
+		if r.Header.Get("If-None-Match") == quotedETag {
+			w.WriteHeader(http.StatusNotModified)
+			return
+		}
+
+		next.ServeHTTP(w, r)
 	})
 }
 
