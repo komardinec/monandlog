@@ -1,6 +1,7 @@
 server:
   http_listen_port: 9080
   grpc_listen_port: 0
+  http_path_prefix: /promtail/
 
 positions:
   filename: /tmp/positions.yaml
@@ -29,17 +30,27 @@ scrape_configs:
     docker_sd_configs:
       - host: unix:///var/run/docker.sock
         refresh_interval: 5s
-        filters:
-          - name: label
-            values: ["logging=promtail"]
+        #filters:
+        #  - name: label
+        #    values: ["logging=promtail"]
     relabel_configs:
       - source_labels: ["__meta_docker_container_name"]
         regex: "/(.*)"
-        target_label: "container"
+        target_label: "container_name"
       - source_labels: ["__meta_docker_container_log_stream"]
         target_label: "logstream"
-      - source_labels: ["__meta_docker_container_label_logging_jobname"]
-        target_label: "job"
+      #- source_labels: ["__meta_docker_container_label_logging_jobname"]
+      #  target_label: "logging_job"
+      - source_labels: ["__meta_docker_container_label_prometheus_job"]
+        #regex: ".+"
+        #action: keep
+        target_label: "prometheus_job"
+      - source_labels: ["__address__"]
+        #regex: ".+"
+        #action: keep
+        target_label: "instance"
+      - source_labels: ["__meta_docker_container_label_com_docker_compose_service"]
+        target_label: "service_name"
     pipeline_stages:
       - cri: {}
       - multiline:

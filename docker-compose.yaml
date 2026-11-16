@@ -26,6 +26,7 @@ services:
       - ./config/nginx/ssl/dhparam.pem:/etc/nginx/ssl/certs/dhparam.pem
       - ./config/nginx/.htpasswd:/etc/nginx/.htpasswd
       - ./config/nginx/.htpasswd_prometheus:/etc/nginx/.htpasswd_prometheus
+      - ./config/nginx/.htpasswd_promtail:/etc/nginx/.htpasswd_promtail
     networks:
       - default
       - inter-web-shared
@@ -188,11 +189,11 @@ services:
       - "prometheus.scrape=true"
       - "prometheus.job=nl-monitor-promtail"
       - "prometheus.metrics_port=9080"
-      - "prometheus.metrics_path=/metrics"
-    #ports:
-    #  - "9080:9080"
-    expose:
-      - 9080
+      - "prometheus.metrics_path=/promtail/metrics"
+    ports:
+      - "127.0.0.1:9080:9080"
+    #expose:
+    #  - 9080
     restart: unless-stopped
     logging: *default-logging
 

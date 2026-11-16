@@ -18,10 +18,6 @@ scrape_configs:
       - host: unix:///var/run/docker.sock
         refresh_interval: 30s
     relabel_configs:
-      - source_labels: [__meta_docker_container_label_prometheus_job]
-        regex: .+
-        action: keep
-        target_label: job
       - source_labels: [__meta_docker_container_label_prometheus_scrape]
         action: keep
         regex: true
@@ -30,6 +26,13 @@ scrape_configs:
         action: labelmap
         replacement: $1
       
+      - source_labels: [job]
+        action: replace
+        target_label: prometheus_job
+
+      - regex: 'job'
+        action: labeldrop
+
       - source_labels: [__meta_docker_container_label_prometheus_metrics_path]
         action: replace
         target_label: __metrics_path__
@@ -40,6 +43,17 @@ scrape_configs:
         regex: ([^:]+)(?::\d+)?;(\d+)
         replacement: $1:$2
         target_label: __address__
+
+      - source_labels: [__meta_docker_container_name]
+        action: replace
+        regex: ^/+
+        target_label: container_name
+
+      - source_labels: [__meta_docker_container_label_com_docker_compose_service]
+        regex: .+
+        action: keep
+        target_label: service_name
+
       #- source_labels: [__meta_docker_container_network_ip, __meta_docker_container_label_prometheus_metrics_port]
       #  action: replace
       #  regex: ([^:]+)(?::\d+)?;(\d+)
